@@ -26,6 +26,7 @@
         <button type="submit">追加</button>
     </form>
 
+    {% if todos %}
     <ul>
         {% for todo in todos %}
         <li>
@@ -42,5 +43,8 @@
         </li>
         {% endfor %}
     </ul>
+    {% else %}
+    <p>Todoがありません。</p>
+    {% endif %}
 </body>
 </html>
