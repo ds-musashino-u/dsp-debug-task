@@ -29,7 +29,7 @@ def index():
 
     done_count = sum(1 for t in todos if t["done"])
     total_count = len(todos)
-    progress = round(done_count / total_count * 100)
+    progress = round(done_count / total_count * 100) if total_count > 0 else 0
 
     return render_template(
         "index.html",
