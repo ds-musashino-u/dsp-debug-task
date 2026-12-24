@@ -13,6 +13,14 @@ def _connect():
 def init_db():
     conn = _connect()
     try:
+        # 初期データ投入の要否は、テーブル作成前の状態で判定する
+        existing_tables = {
+            row[0]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS todos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,8 +37,7 @@ def init_db():
             )
         """)
 
-        count = conn.execute("SELECT COUNT(*) FROM todos").fetchone()[0]
-        if count == 0:
+        if "todos" not in existing_tables:
             conn.executemany(
                 "INSERT INTO todos (title, done, due_date) VALUES (?, ?, ?)",
                 [
@@ -40,8 +47,7 @@ def init_db():
                 ],
             )
 
-        user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        if user_count == 0:
+        if "users" not in existing_tables:
             conn.execute(
                 "INSERT INTO users (username, password) VALUES (?, ?)",
                 ("admin", "admin"),
