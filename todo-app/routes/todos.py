@@ -45,7 +45,9 @@ def index():
 @bp.route("/add", methods=["POST"])
 @login_required
 def add():
-    title = request.form["title"]
+    title = request.form.get("title", "").strip()
+    if not title:
+        return redirect(url_for("todos.index"))
     due_date = request.form.get("due_date", "")
     conn = get_db()
     try:
@@ -54,7 +56,6 @@ def add():
     finally:
         conn.close()
     return redirect(url_for("todos.index"))
-
 
 @bp.route("/update/<int:todo_id>", methods=["POST"])
 @login_required
