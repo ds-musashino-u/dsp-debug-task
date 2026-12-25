@@ -77,10 +77,10 @@ def update(todo_id):
 @bp.route("/delete", methods=["POST"])
 @login_required
 def delete():
-    title = request.form["title"]
+    todo_id = request.form["todo_id"]
     conn = get_db()
     try:
-        conn.execute("DELETE FROM todos WHERE title = ?", (title,))
+        conn.execute("DELETE FROM todos WHERE id = ?", (todo_id,))
         conn.commit()
     finally:
         conn.close()
