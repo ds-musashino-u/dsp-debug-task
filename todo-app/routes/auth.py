@@ -33,8 +33,6 @@ def login():
         if user and user["password"] == password:
             session["user_id"] = user["id"]
             return redirect(url_for("todos.index"))
-        elif user:
-            error = "パスワードが違います"
         else:
             error = "ユーザー名またはパスワードが違います"
     return render_template("login.html", error=error)
