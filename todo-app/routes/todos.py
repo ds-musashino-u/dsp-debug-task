@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, abort, render_template, request, redirect, url_for
 
 from db import get_db
 from routes.auth import login_required
@@ -46,7 +46,9 @@ def index():
 @login_required
 def add():
     title = request.form["title"]
-    due_date = request.form.get("due_date", "")
+    due_date = request.form.get("due_date", "").strip()
+    if not due_date:
+        abort(400, description="期限日を入力してください")
     conn = get_db()
     try:
         conn.execute("INSERT INTO todos (title, due_date) VALUES (?, ?)", (title, due_date))

@@ -22,7 +22,7 @@
 
     <form action="{{ url_for('todos.add') }}" method="post">
         <input type="text" name="title" placeholder="新しいTodo" required>
-        <input type="date" name="due_date">
+        <input type="date" name="due_date" required>
         <button type="submit">追加</button>
     </form>
 
