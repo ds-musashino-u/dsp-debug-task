@@ -14,3 +14,20 @@ li {
 form {
     display: inline;
 }
+
+section {
+    margin-top: 24px;
+}
+
+.category-list {
+    padding-left: 20px;
+}
+
+.message {
+    color: #b42318;
+}
+
+.todo-category {
+    color: #555;
+    font-size: 0.9em;
+}
