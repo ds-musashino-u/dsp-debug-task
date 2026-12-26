@@ -29,6 +29,7 @@ def index():
 
     done_count = sum(1 for t in todos if t["done"])
     total_count = len(todos)
+    remaining_count = total_count - done_count
     progress = round(done_count / total_count * 100)
 
     return render_template(
@@ -38,6 +39,7 @@ def index():
         status=status,
         done_count=done_count,
         total_count=total_count,
+        remaining_count=remaining_count,
         progress=progress,
     )
 
