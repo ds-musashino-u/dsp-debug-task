@@ -5,7 +5,9 @@ DB_NAME = "todo.db"
 
 def _connect():
     try:
-        return sqlite3.connect(DB_NAME)
+        conn = sqlite3.connect(DB_NAME)
+        conn.execute("PRAGMA foreign_keys = ON")
+        return conn
     except sqlite3.Error as e:
         raise RuntimeError(f"データベースに接続できませんでした: {e}") from e
 
@@ -14,13 +16,29 @@ def init_db():
     conn = _connect()
     try:
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS categories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL COLLATE NOCASE UNIQUE
+            )
+        """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS todos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
                 done INTEGER NOT NULL DEFAULT 0,
-                due_date TEXT
+                due_date TEXT,
+                category_id INTEGER REFERENCES categories(id)
             )
         """)
+        todo_columns = {
+            column[1]
+            for column in conn.execute("PRAGMA table_info(todos)").fetchall()
+        }
+        if "category_id" not in todo_columns:
+            conn.execute(
+                "ALTER TABLE todos ADD COLUMN category_id INTEGER REFERENCES categories(id)"
+            )
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +64,11 @@ def init_db():
                 "INSERT INTO users (username, password) VALUES (?, ?)",
                 ("admin", "admin"),
             )
+
+        conn.executemany(
+            "INSERT OR IGNORE INTO categories (name) VALUES (?)",
+            [("学校",), ("仕事",), ("プライベート",)],
+        )
 
         conn.commit()
     finally:
