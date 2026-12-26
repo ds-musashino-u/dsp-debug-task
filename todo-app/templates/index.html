@@ -10,25 +10,12 @@
     <p><a href="{{ url_for('auth.logout') }}">ログアウト</a></p>
     <p>進捗: {{ done_count }}/{{ total_count }}件完了 ({{ progress }}%)</p>
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
     <form action="{{ url_for('todos.index') }}" method="get">
         <input type="text" name="keyword" placeholder="キーワード検索" value="{{ keyword }}">
         <select name="status">
             <option value="all" {% if status == "all" %}selected{% endif %}>すべて</option>
             <option value="undone" {% if status == "undone" %}selected{% endif %}>未完了</option>
             <option value="done" {% if status == "done" %}selected{% endif %}>完了</option>
-        </select>
-        <select name="category">
-            <option value="all" {% if category_filter == "all" %}selected{% endif %}>すべてのカテゴリ</option>
-            <option value="uncategorized" {% if category_filter == "uncategorized" %}selected{% endif %}>未分類</option>
-            {% for category in categories %}
-            <option value="{{ category['id'] }}" {% if category_filter == category['id']|string %}selected{% endif %}>{{ category['name'] }}</option>
-            {% endfor %}
         </select>
         <button type="submit">検索</button>
     </form>
@@ -44,24 +31,6 @@
         </select>
         <button type="submit">追加</button>
     </form>
-
-    <section>
-        <h2>カテゴリ管理</h2>
-        <form action="{{ url_for('todos.add_category') }}" method="post">
-            <input type="text" name="name" placeholder="新しいカテゴリ名" maxlength="50" required>
-            <button type="submit">カテゴリを追加</button>
-        </form>
-        <ul class="category-list">
-            {% for category in categories %}
-            <li>
-                <form action="{{ url_for('todos.update_category', category_id=category['id']) }}" method="post">
-                    <input type="text" name="name" value="{{ category['name'] }}" maxlength="50" required>
-                    <button type="submit">名前を変更</button>
-                </form>
-            </li>
-            {% endfor %}
-        </ul>
-    </section>
 
     <ul>
         {% for todo in todos %}
@@ -79,7 +48,7 @@
                 <button type="submit">更新</button>
             </form>
             {% if todo['category_name'] %}
-            <span class="todo-category">{{ todo['category_name'] }}</span>
+            <span>{{ todo['category_name'] }}</span>
             {% endif %}
             <form action="{{ url_for('todos.delete') }}" method="post">
                 <input type="hidden" name="title" value="{{ todo['title'] }}">

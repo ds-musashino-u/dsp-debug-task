@@ -65,12 +65,10 @@ def init_db():
                 ("admin", "admin"),
             )
 
-        category_count = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
-        if category_count == 0:
-            conn.executemany(
-                "INSERT INTO categories (name) VALUES (?)",
-                [("学校",), ("仕事",), ("プライベート",)],
-            )
+        conn.executemany(
+            "INSERT OR IGNORE INTO categories (name) VALUES (?)",
+            [("学校",), ("仕事",), ("プライベート",)],
+        )
 
         conn.commit()
     finally:
