@@ -11,7 +11,7 @@
     <p>進捗: {{ done_count }}/{{ total_count }}件完了 ({{ progress }}%)</p>
 
     <form action="{{ url_for('todos.index') }}" method="get">
-        <input type="text" name="keyword" placeholder="キーワード検索" value="{{ keyword }}">
+        <input type="text" id="search-keyword" name="keyword" placeholder="キーワード検索" value="{{ search_text }}">
         <select name="status">
             <option value="all" {% if status == "all" %}selected{% endif %}>すべて</option>
             <option value="undone" {% if status == "undone" %}selected{% endif %}>未完了</option>
@@ -20,7 +20,11 @@
         <button type="submit">検索</button>
     </form>
 
-    <form action="{{ url_for('todos.add') }}" method="post">
+    <form action="{{ url_for('todos.add') }}" method="post"
+          onsubmit="this.elements.draft.value = document.getElementById('search-keyword').value;">
+        <input type="hidden" name="draft" value="{{ search_text }}">
+        <input type="hidden" name="keyword" value="{{ keyword }}">
+        <input type="hidden" name="status" value="{{ status }}">
         <input type="text" name="title" placeholder="新しいTodo" required>
         <input type="date" name="due_date">
         <button type="submit">追加</button>
@@ -35,6 +39,7 @@
                 <input type="date" name="due_date" value="{{ todo['due_date'] or '' }}">
                 <button type="submit">更新</button>
             </form>
+
             <form action="{{ url_for('todos.delete') }}" method="post">
                 <input type="hidden" name="title" value="{{ todo['title'] }}">
                 <button type="submit">削除</button>

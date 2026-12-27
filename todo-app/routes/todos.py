@@ -29,12 +29,13 @@ def index():
 
     done_count = sum(1 for t in todos if t["done"])
     total_count = len(todos)
-    progress = round(done_count / total_count * 100)
+    progress = round(done_count / total_count * 100) if total_count else 0
 
     return render_template(
         "index.html",
         todos=todos,
         keyword=keyword,
+        search_text=request.args.get("draft", keyword),
         status=status,
         done_count=done_count,
         total_count=total_count,
@@ -47,13 +48,19 @@ def index():
 def add():
     title = request.form["title"]
     due_date = request.form.get("due_date", "")
+    keyword = request.form.get("keyword", "")
+    status = request.form.get("status", "all")
     conn = get_db()
     try:
         conn.execute("INSERT INTO todos (title, due_date) VALUES (?, ?)", (title, due_date))
         conn.commit()
     finally:
         conn.close()
-    return redirect(url_for("todos.index"))
+    draft = request.form.get("draft", keyword)
+    params = {"keyword": keyword, "status": status}
+    if draft != keyword:
+        params["draft"] = draft
+    return redirect(url_for("todos.index", **params))
 
 
 @bp.route("/update/<int:todo_id>", methods=["POST"])
