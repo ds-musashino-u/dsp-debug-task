@@ -26,6 +26,10 @@
         <button type="submit">追加</button>
     </form>
 
+    {% if message %}
+    <p>{{ message }}</p>
+    {% endif %}
+
     <ul>
         {% for todo in todos %}
         <li>

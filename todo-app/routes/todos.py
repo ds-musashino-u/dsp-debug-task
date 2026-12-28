@@ -21,15 +21,27 @@ def index():
 
     sql += " ORDER BY due_date"
 
+    message = None
     conn = get_db()
     try:
         todos = conn.execute(sql).fetchall()
+        if not todos and keyword and status in ("done", "undone"):
+            other_done = 0 if status == "done" else 1
+            other_todo = conn.execute(
+                "SELECT 1 FROM todos WHERE title LIKE ? AND done = ? LIMIT 1",
+                (f"%{keyword}%", other_done),
+            ).fetchone()
+            if other_todo:
+                if status == "done":
+                    message = "そのタスクはまだ完了していません"
+                else:
+                    message = "そのタスクはすでに完了しています"
     finally:
         conn.close()
 
     done_count = sum(1 for t in todos if t["done"])
     total_count = len(todos)
-    progress = round(done_count / total_count * 100)
+    progress = 0 if message else round(done_count / total_count * 100)
 
     return render_template(
         "index.html",
@@ -39,6 +51,7 @@ def index():
         done_count=done_count,
         total_count=total_count,
         progress=progress,
+        message=message,
     )
 
 
