@@ -31,7 +31,7 @@
         <li>
             <form action="{{ url_for('todos.update', todo_id=todo['id']) }}" method="post">
                 <input type="checkbox" name="done" {% if todo['done'] %}checked{% endif %}>
-                <input type="text" name="title" value="{{ todo['title']|safe }}">
+                <input type="text" name="title" value="{{ todo['title'] }}">
                 <input type="date" name="due_date" value="{{ todo['due_date'] or '' }}">
                 <button type="submit">更新</button>
             </form>
